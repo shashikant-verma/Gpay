@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.flowpay.app-mergeDebugResources-70:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\SHASHIKANT\\.gradle\\caches\\8.14\\transforms\\a8b396cc69d63509af045a9f7a2ea28e\\transformed\\appcompat-1.6.1\\res\\values-v16\\values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

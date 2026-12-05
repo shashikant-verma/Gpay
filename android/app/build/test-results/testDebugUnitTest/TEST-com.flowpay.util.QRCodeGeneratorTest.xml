@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.flowpay.util.QRCodeGeneratorTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-05T06:29:51.305Z" hostname="LAPTOP-5QCUOQ6K" time="0.035">
+  <properties/>
+  <testcase name="buildPayUri normalizes handle with flowpay domain" classname="com.flowpay.util.QRCodeGeneratorTest" time="0.019"/>
+  <testcase name="parseHandleFromUri extracts handle for valid flowpay uri" classname="com.flowpay.util.QRCodeGeneratorTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

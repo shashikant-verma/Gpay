@@ -1,0 +1,130 @@
+11:49:33.934 [main] INFO  c.f.c.ControllerIntegrationTest - Starting ControllerIntegrationTest using Java 22 with PID 15092 (started by SHASHIKANT in d:\gpay\backend)
+11:49:33.939 [main] DEBUG c.f.c.ControllerIntegrationTest - Running with Spring Boot v3.5.4, Spring v6.2.9
+11:49:33.940 [main] INFO  c.f.c.ControllerIntegrationTest - The following 1 profile is active: "test"
+11:49:34.000 [background-preinit] INFO  o.h.validator.internal.util.Version - HV000001: Hibernate Validator 8.0.2.Final
+11:49:41.258 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+11:49:41.523 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 190 ms. Found 3 JPA repository interfaces.
+11:49:45.468 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+11:49:45.804 [main] INFO  org.hibernate.Version - HHH000412: Hibernate ORM core version 6.6.22.Final
+11:49:46.386 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+11:49:52.474 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+11:49:52.794 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+11:49:53.953 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:flowpay_test user=SA
+11:49:53.957 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+11:49:54.445 [main] INFO  o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+11:50:02.080 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+11:50:02.514 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+11:50:05.234 [main] INFO  o.s.d.j.r.query.QueryEnhancerFactory - Hibernate is in classpath; If applicable, HQL parser will be used.
+11:50:11.490 [main] INFO  com.flowpay.config.FirebaseConfig - Firebase Cloud Messaging is disabled via configuration.
+11:50:11.704 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+11:50:12.529 [main] WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: e7e0e5e2-4129-4a63-b083-4ab41b0cf17c
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+11:50:12.557 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+11:50:14.537 [main] DEBUG c.f.security.JwtAuthenticationFilter - Filter 'jwtAuthenticationFilter' configured for use
+11:50:14.538 [main] INFO  o.s.b.t.m.w.SpringBootMockServletContext - Initializing Spring TestDispatcherServlet ''
+11:50:14.538 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Initializing Servlet ''
+11:50:14.540 [main] INFO  o.s.t.w.s.TestDispatcherServlet - Completed initialization in 1 ms
+11:50:14.599 [main] INFO  c.f.c.ControllerIntegrationTest - Started ControllerIntegrationTest in 50.543 seconds (process running for 71.479)
+11:50:16.747 [fcm-async-1] INFO  c.f.service.FcmNotificationService - [FCM] Skipping notification for tx=SIM-20261205-59FDBE recipientId=2: no FCM token registered
+11:50:16.977 [main] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.flowpay.service.FcmEndToEndIntegrationTest]: FcmEndToEndIntegrationTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:50:17.154 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.flowpay.FlowPayApplication for test class com.flowpay.service.FcmEndToEndIntegrationTest
+11:50:17.489 [main] INFO  c.f.s.FcmEndToEndIntegrationTest - Starting FcmEndToEndIntegrationTest using Java 22 with PID 15092 (started by SHASHIKANT in d:\gpay\backend)
+11:50:17.489 [main] DEBUG c.f.s.FcmEndToEndIntegrationTest - Running with Spring Boot v3.5.4, Spring v6.2.9
+11:50:17.489 [main] INFO  c.f.s.FcmEndToEndIntegrationTest - The following 1 profile is active: "test"
+11:50:18.294 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+11:50:18.340 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 43 ms. Found 3 JPA repository interfaces.
+11:50:19.706 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+11:50:19.736 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+11:50:19.816 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+11:50:19.830 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Starting...
+11:50:19.833 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-2 - Added connection conn5: url=jdbc:h2:mem:flowpay_test user=SA
+11:50:19.834 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Start completed.
+11:50:19.836 [main] INFO  o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-2)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+11:50:20.364 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+11:50:20.417 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+11:50:20.906 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+11:50:21.219 [main] WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: 005b74ba-a0b2-4180-a279-891c0f9f5d22
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+11:50:21.220 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+11:50:21.863 [main] INFO  c.f.s.FcmEndToEndIntegrationTest - Started FcmEndToEndIntegrationTest in 4.696 seconds (process running for 78.743)
+11:50:22.561 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=2 handle=bob_receiver@flowpay
+11:50:23.414 [fcm-async-1] INFO  c.f.service.FcmNotificationService - [FCM] Notification sent for tx=SIM-20261205-187DB2 recipientId=2 messageId=projects/flowpay/messages/e2e-2
+11:50:24.426 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=4 handle=bob_receiver@flowpay
+11:50:24.761 [fcm-async-2] ERROR c.f.service.FcmNotificationService - [FCM] Failed to send notification for tx=SIM-20261205-4FBF3D recipientId=4 code=UNAVAILABLE error=null
+11:50:25.181 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=6 handle=bob_receiver@flowpay
+11:50:25.731 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=8 handle=bob_receiver@flowpay
+11:50:25.889 [fcm-async-2] INFO  c.f.service.FcmNotificationService - [FCM] Notification sent for tx=SIM-20261205-62A442 recipientId=8 messageId=projects/flowpay/messages/e2e-1
+11:50:26.351 [fcm-async-1] INFO  c.f.service.FcmNotificationService - [FCM] Notification sent for tx=SIM-20261205-3667D0 recipientId=6 messageId=projects/flowpay/messages/slow-1
+11:50:26.407 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=10 handle=bob_receiver@flowpay
+11:50:27.180 [main] INFO  c.f.service.FcmNotificationService - [FCM] Notification sent for tx=SIM-20261204-ABC123 recipientId=2 messageId=projects/flowpay/messages/123
+11:50:27.314 [main] ERROR c.f.service.FcmNotificationService - [FCM] Failed to send notification for tx=SIM-20261204-ABC123 recipientId=2 code=UNREGISTERED error=null
+11:50:27.336 [main] INFO  c.f.service.FcmNotificationService - [FCM] Skipping notification for tx=SIM-20261204-ABC123 recipientId=2: no FCM token registered
+11:50:27.364 [main] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.flowpay.service.TransactionServiceTest]: TransactionServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:50:27.369 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.flowpay.FlowPayApplication for test class com.flowpay.service.TransactionServiceTest
+11:50:27.598 [main] INFO  c.f.service.TransactionServiceTest - Starting TransactionServiceTest using Java 22 with PID 15092 (started by SHASHIKANT in d:\gpay\backend)
+11:50:27.598 [main] DEBUG c.f.service.TransactionServiceTest - Running with Spring Boot v3.5.4, Spring v6.2.9
+11:50:27.598 [main] INFO  c.f.service.TransactionServiceTest - The following 1 profile is active: "test"
+11:50:28.772 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+11:50:29.019 [main] INFO  o.s.d.r.c.RepositoryConfigurationDelegate - Finished Spring Data repository scanning in 200 ms. Found 3 JPA repository interfaces.
+11:50:29.494 [main] INFO  o.h.jpa.internal.util.LogHelper - HHH000204: Processing PersistenceUnitInfo [name: default]
+11:50:29.513 [main] INFO  o.h.c.i.RegionFactoryInitiator - HHH000026: Second-level cache disabled
+11:50:29.705 [main] INFO  o.s.o.j.p.SpringPersistenceUnitInfo - No LoadTimeWeaver setup: ignoring JPA class transformer
+11:50:29.707 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Starting...
+11:50:29.711 [main] INFO  com.zaxxer.hikari.pool.HikariPool - HikariPool-3 - Added connection conn10: url=jdbc:h2:mem:flowpay_test user=SA
+11:50:29.711 [main] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Start completed.
+11:50:29.712 [main] INFO  o.hibernate.orm.connections.pooling - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-3)']
+	Database driver: undefined/unknown
+	Database version: 2.3.232
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+11:50:29.895 [main] INFO  o.h.e.t.j.p.i.JtaPlatformInitiator - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+11:50:29.916 [main] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Initialized JPA EntityManagerFactory for persistence unit 'default'
+11:50:30.295 [main] INFO  com.flowpay.config.FirebaseConfig - Firebase Cloud Messaging is disabled via configuration.
+11:50:30.418 [main] WARN  o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+11:50:30.613 [main] WARN  o.s.b.a.s.s.UserDetailsServiceAutoConfiguration - 
+
+Using generated security password: e80d551e-3efa-4db8-acca-04d9b7468236
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+11:50:30.614 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+11:50:30.907 [main] INFO  c.f.service.TransactionServiceTest - Started TransactionServiceTest in 3.523 seconds (process running for 87.786)
+11:50:32.501 [fcm-async-1] INFO  c.f.service.FcmNotificationService - [FCM] Skipping notification for tx=SIM-20261205-DF843E recipientId=4: no FCM token registered
+11:50:33.362 [fcm-async-2] INFO  c.f.service.FcmNotificationService - [FCM] Skipping notification for tx=SIM-20261205-14B6BD recipientId=8: no FCM token registered
+11:50:33.606 [main] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils - Could not detect default configuration classes for test class [com.flowpay.service.UserServiceTest]: UserServiceTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:50:33.614 [main] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper - Found @SpringBootConfiguration com.flowpay.FlowPayApplication for test class com.flowpay.service.UserServiceTest
+11:50:34.129 [main] INFO  com.flowpay.service.FcmTokenService - [FCM] Stored device token for userId=12 handle=john_doe@flowpay
+11:50:34.616 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+11:50:34.626 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown initiated...
+11:50:34.634 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Shutdown completed.
+11:50:34.639 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+11:50:34.643 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown initiated...
+11:50:34.649 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-2 - Shutdown completed.
+11:50:34.652 [SpringApplicationShutdownHook] INFO  o.s.o.j.LocalContainerEntityManagerFactoryBean - Closing JPA EntityManagerFactory for persistence unit 'default'
+11:50:34.653 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Shutdown initiated...
+11:50:34.665 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource - HikariPool-3 - Shutdown completed.
