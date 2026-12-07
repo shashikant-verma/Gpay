@@ -33,10 +33,13 @@ import com.flowpay.ui.screens.payment.AmountEntryBottomSheet
 import com.flowpay.ui.screens.payment.PaymentFailedScreen
 import com.flowpay.ui.screens.payment.ProcessingAnimation
 import com.flowpay.ui.screens.payment.ReceiptScreen
+import com.flowpay.ui.screens.qr.ExternalUpiPreviewScreen
 import com.flowpay.ui.screens.qr.MyQRScreen
 import com.flowpay.ui.screens.qr.ScanQRScreen
 import com.flowpay.ui.theme.FlowPayTheme
 import com.flowpay.viewmodel.AuthViewModel
+import com.flowpay.viewmodel.ExternalUpiState
+import com.flowpay.viewmodel.ExternalUpiViewModel
 import com.flowpay.viewmodel.HomeViewModel
 import com.flowpay.viewmodel.PaymentState
 import com.flowpay.viewmodel.PaymentViewModel
@@ -64,7 +67,9 @@ class MainActivity : ComponentActivity() {
 fun FlowPayNavGraph(navController: NavHostController) {
     val authViewModel: AuthViewModel = hiltViewModel()
     val paymentViewModel: PaymentViewModel = hiltViewModel()
+    val externalUpiViewModel: ExternalUpiViewModel = hiltViewModel()
     val paymentState by paymentViewModel.paymentState.collectAsState()
+    val externalUpiState by externalUpiViewModel.uiState.collectAsState()
     val availableBalance by paymentViewModel.availableBalance.collectAsState()
     val recipientState by paymentViewModel.recipientState.collectAsState()
     val coroutineScope = rememberCoroutineScope()
@@ -170,7 +175,7 @@ fun FlowPayNavGraph(navController: NavHostController) {
             val viewModel: ScanQRViewModel = hiltViewModel()
             ScanQRScreen(
                 viewModel = viewModel,
-                onHandleScanned = { handle ->
+                onFlowPayScanned = { handle ->
                     navController.popBackStack()
                     pendingRecipientHandle = handle
                     paymentViewModel.reset(clearIdempotencyKey = true)
@@ -178,8 +183,42 @@ fun FlowPayNavGraph(navController: NavHostController) {
                     paymentViewModel.loadBalance()
                     showAmountSheet = true
                 },
+                onExternalUpiScanned = { upiData ->
+                    navController.popBackStack()
+                    externalUpiViewModel.startPreview(upiData)
+                    navController.navigate("external_upi_flow")
+                },
                 onBack = { navController.popBackStack() }
             )
+        }
+        composable("external_upi_flow") {
+            when (val state = externalUpiState) {
+                is ExternalUpiState.Preview -> ExternalUpiPreviewScreen(
+                    data = state.data,
+                    onContinue = { amount -> externalUpiViewModel.confirmSimulation(amount) },
+                    onCancel = {
+                        externalUpiViewModel.reset()
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                )
+                is ExternalUpiState.Processing -> ProcessingAnimation()
+                is ExternalUpiState.Success -> ReceiptScreen(
+                    transaction = state.transaction,
+                    onDone = {
+                        externalUpiViewModel.reset()
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                )
+                is ExternalUpiState.Error -> PaymentFailedScreen(
+                    error = state.message,
+                    onRetry = { externalUpiViewModel.retryPreview() },
+                    onCancel = {
+                        externalUpiViewModel.reset()
+                        navController.popBackStack("home", inclusive = false)
+                    }
+                )
+                is ExternalUpiState.Idle -> Unit
+            }
         }
         composable("payment_flow") {
             when (val state = paymentState) {

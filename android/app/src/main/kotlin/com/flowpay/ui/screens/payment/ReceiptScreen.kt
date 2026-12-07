@@ -113,9 +113,14 @@ fun ReceiptScreen(
                     HorizontalDivider()
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    val recipientDisplay = if (transaction.recipientHandle.startsWith("EXTERNAL UPI QR")) {
+                        transaction.recipientHandle
+                    } else {
+                        "@${transaction.recipientHandle}"
+                    }
                     ReceiptRow("Reference ID", transaction.referenceId ?: transaction.transactionId)
                     Spacer(modifier = Modifier.height(8.dp))
-                    ReceiptRow("To", "@${transaction.recipientHandle}")
+                    ReceiptRow("To", recipientDisplay)
                     Spacer(modifier = Modifier.height(8.dp))
                     ReceiptRow(
                         label = "Amount",

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +25,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FlashlightOff
 import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,21 +48,25 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.flowpay.ui.components.PrimaryButton
+import com.flowpay.ui.screens.common.DemoLabel
 import com.flowpay.ui.screens.common.SandboxBadge
 import com.flowpay.ui.theme.FlowPayColors
 import com.flowpay.util.BarcodeAnalyzer
+import com.flowpay.util.UpiPaymentData
 import com.flowpay.viewmodel.ScanQRViewModel
+import com.flowpay.viewmodel.ScanQrState
 import java.util.concurrent.Executors
 
 @Composable
 fun ScanQRScreen(
     viewModel: ScanQRViewModel,
-    onHandleScanned: (String) -> Unit,
+    onFlowPayScanned: (String) -> Unit,
+    onExternalUpiScanned: (UpiPaymentData) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val scannedHandle by viewModel.scannedHandle.collectAsState()
+    val scanState by viewModel.scanState.collectAsState()
 
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -83,10 +90,17 @@ fun ScanQRScreen(
         }
     }
 
-    LaunchedEffect(scannedHandle) {
-        scannedHandle?.let { handle ->
-            viewModel.clearScanned()
-            onHandleScanned(handle)
+    LaunchedEffect(scanState) {
+        when (val state = scanState) {
+            is ScanQrState.FlowPayDetected -> {
+                viewModel.resetScan()
+                onFlowPayScanned(state.handle)
+            }
+            is ScanQrState.ExternalUpiDetected -> {
+                viewModel.resetScan()
+                onExternalUpiScanned(state.data)
+            }
+            else -> Unit
         }
     }
 
@@ -106,9 +120,7 @@ fun ScanQRScreen(
                 it.setAnalyzer(
                     analysisExecutor,
                     BarcodeAnalyzer { qrData ->
-                        if (qrData.startsWith("flowpay://")) {
-                            viewModel.onQRScanned(qrData)
-                        }
+                        viewModel.onQRScanned(qrData)
                     }
                 )
             }
@@ -166,13 +178,41 @@ fun ScanQRScreen(
                         .border(2.dp, FlowPayColors.PrimaryBlue, RoundedCornerShape(16.dp))
                 )
                 Text(
-                    text = "Point your camera at a FlowPay QR code",
+                    text = "Scan FlowPay or UPI QR (Sandbox Simulation Only)",
                     color = Color.White,
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 16.dp)
                 )
+            }
+
+            if (scanState is ScanQrState.InvalidQr) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = FlowPayColors.CardWhite)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(
+                            text = "Invalid or Unsupported QR",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = FlowPayColors.ErrorRed
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = (scanState as ScanQrState.InvalidQr).reason,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = FlowPayColors.TextSecondary
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        PrimaryButton(
+                            text = "Scan Again",
+                            onClick = { viewModel.resetScan() },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
             }
 
             Spacer(modifier = Modifier.weight(1f))
@@ -191,6 +231,9 @@ fun ScanQRScreen(
                     )
                 }
             }
+
+            Spacer(modifier = Modifier.height(8.dp))
+            DemoLabel()
         }
     }
 }
