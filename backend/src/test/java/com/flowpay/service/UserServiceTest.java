@@ -3,6 +3,8 @@ package com.flowpay.service;
 import com.flowpay.dto.AuthUserResponse;
 import com.flowpay.dto.SigninRequest;
 import com.flowpay.dto.SignupRequest;
+import com.flowpay.entity.User;
+import com.flowpay.exception.AccountInactiveException;
 import com.flowpay.exception.InvalidCredentialsException;
 import com.flowpay.exception.PhoneAlreadyRegisteredException;
 import com.flowpay.exception.UserNotFoundException;
@@ -90,5 +92,28 @@ class UserServiceTest {
         assertThatThrownBy(() -> userService.signin(
                 new SigninRequest("+919000000000", "1234", null)
         )).isInstanceOf(UserNotFoundException.class);
+    }
+
+    @Test
+    void signin_inactiveUser_throwsAccountInactive() {
+        AuthUserResponse created = userService.signup(new SignupRequest("Inactive User", "+919876543299", "1234"));
+        User user = userRepository.findById(created.id()).orElseThrow();
+        user.setIsActive(Boolean.FALSE);
+        userRepository.save(user);
+
+        assertThatThrownBy(() -> userService.signin(
+                new SigninRequest("+919876543299", "1234", null)
+        )).isInstanceOf(AccountInactiveException.class);
+    }
+
+    @Test
+    void getUserBalance_inactiveUser_throwsAccountInactive() {
+        AuthUserResponse created = userService.signup(new SignupRequest("Inactive User", "+919876543298", "1234"));
+        User user = userRepository.findById(created.id()).orElseThrow();
+        user.setIsActive(Boolean.FALSE);
+        userRepository.save(user);
+
+        assertThatThrownBy(() -> userService.getUserBalance(created.id()))
+                .isInstanceOf(AccountInactiveException.class);
     }
 }

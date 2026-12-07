@@ -6,6 +6,7 @@ import com.flowpay.dto.SigninRequest;
 import com.flowpay.dto.SignupRequest;
 import com.flowpay.dto.UserSummaryResponse;
 import com.flowpay.entity.User;
+import com.flowpay.exception.AccountInactiveException;
 import com.flowpay.exception.InvalidCredentialsException;
 import com.flowpay.exception.PhoneAlreadyRegisteredException;
 import com.flowpay.exception.UserNotFoundException;
@@ -87,6 +88,10 @@ public class UserService {
             throw new InvalidCredentialsException("Phone number or PIN is incorrect.");
         }
 
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            throw new AccountInactiveException("This account is inactive.");
+        }
+
         if (StringUtils.hasText(request.fcmToken())) {
             fcmTokenService.registerDeviceToken(user.getId(), request.fcmToken());
         }
@@ -115,8 +120,7 @@ public class UserService {
         return new UserSummaryResponse(
                 user.getId(),
                 user.getHandle(),
-                user.getName(),
-                MoneyFormatter.format(user.getBalance())
+                user.getName()
         );
     }
 
@@ -127,6 +131,10 @@ public class UserService {
                         "USER_NOT_FOUND",
                         "Authenticated user was not found."
                 ));
+
+        if (!Boolean.TRUE.equals(user.getIsActive())) {
+            throw new AccountInactiveException("This account is inactive.");
+        }
 
         return new BalanceResponse(
                 user.getId(),

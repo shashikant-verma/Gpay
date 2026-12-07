@@ -1,9 +1,12 @@
 package com.flowpay.viewmodel
 
 import com.flowpay.data.models.Transaction
+import com.flowpay.data.models.UserSummary
 import com.flowpay.data.repository.TransactionRepository
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
+import io.mockk.slot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -71,5 +74,55 @@ class PaymentViewModelTest {
         val state = viewModel.paymentState.value
         assertTrue(state is PaymentState.Error)
         assertEquals("Insufficient balance", (state as PaymentState.Error).message)
+    }
+
+    @Test
+    fun `retry after failure reuses exact same idempotencyKey`() = runTest {
+        val keySlot1 = slot<String>()
+        val keySlot2 = slot<String>()
+        val expectedTx = Transaction(
+            transactionId = "SIM-20261205-RETRY1",
+            senderHandle = "alice@flowpay",
+            recipientHandle = "bob@flowpay",
+            amount = "100.00",
+            timestamp = "2026-12-05T14:00:00Z",
+            status = "SUCCESS",
+            type = "SENT",
+            referenceId = "SIM-20261205-RETRY1"
+        )
+        coEvery {
+            transactionRepository.transferFunds("bob", "100.00", "1234", capture(keySlot1), null)
+        } throws IllegalStateException("Network error") andThenThrows IllegalStateException("Network error")
+
+        val viewModel = PaymentViewModel(transactionRepository)
+        viewModel.initiatePayment("bob", "100.00", "1234")
+        advanceUntilIdle()
+        assertTrue(viewModel.paymentState.value is PaymentState.Error)
+
+        coEvery {
+            transactionRepository.transferFunds("bob", "100.00", "1234", capture(keySlot2), null)
+        } returns expectedTx
+
+        viewModel.reset(clearIdempotencyKey = false)
+        viewModel.initiatePayment("bob", "100.00", "1234")
+        advanceUntilIdle()
+
+        assertTrue(viewModel.paymentState.value is PaymentState.Success)
+        assertEquals(keySlot1.captured, keySlot2.captured)
+    }
+
+    @Test
+    fun `lookupRecipient emits Found with UserSummary`() = runTest {
+        coEvery { transactionRepository.lookupRecipient("bob") } returns
+            UserSummary(id = 2L, handle = "bob@flowpay", name = "Bob")
+
+        val viewModel = PaymentViewModel(transactionRepository)
+        viewModel.lookupRecipient("bob")
+        advanceUntilIdle()
+
+        val state = viewModel.recipientState.value
+        assertTrue(state is RecipientLookupState.Found)
+        assertEquals("bob@flowpay", (state as RecipientLookupState.Found).recipient.handle)
+        coVerify(exactly = 1) { transactionRepository.lookupRecipient("bob") }
     }
 }

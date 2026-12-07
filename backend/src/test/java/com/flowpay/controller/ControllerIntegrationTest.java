@@ -85,10 +85,15 @@ class ControllerIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.handle").value("bob_jones@flowpay"));
 
-        // Public handle lookup
+        // Public handle lookup (must not expose balance or sensitive fields)
         mockMvc.perform(get("/api/v1/user/bob_jones"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.handle").value("bob_jones@flowpay"));
+                .andExpect(jsonPath("$.data.id").isNumber())
+                .andExpect(jsonPath("$.data.handle").value("bob_jones@flowpay"))
+                .andExpect(jsonPath("$.data.name").value("Bob Jones"))
+                .andExpect(jsonPath("$.data.balance").doesNotExist())
+                .andExpect(jsonPath("$.data.phone_number").doesNotExist())
+                .andExpect(jsonPath("$.data.pin_hash").doesNotExist());
 
         // Protected balance endpoint requires JWT
         mockMvc.perform(get("/api/v1/user/balance"))
@@ -151,5 +156,87 @@ class ControllerIntegrationTest {
                 .andExpect(jsonPath("$.data.reference_id").value(referenceId))
                 .andExpect(jsonPath("$.data.sender_balance_before").value("10000.00"))
                 .andExpect(jsonPath("$.data.sender_balance_after").value("9500.00"));
+    }
+
+    @Test
+    void transfer_sameIdempotencyKeyAcrossUsers_isolatedPerAuthenticatedSender() throws Exception {
+        MvcResult aliceRes = mockMvc.perform(post("/api/v1/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Alice One", "phone_number": "+919833333331", "pin": "1234"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String aliceToken = objectMapper.readTree(aliceRes.getResponse().getContentAsString())
+                .at("/data/jwt_token").asText();
+
+        MvcResult bobRes = mockMvc.perform(post("/api/v1/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Bob Two", "phone_number": "+919833333332", "pin": "5678"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String bobToken = objectMapper.readTree(bobRes.getResponse().getContentAsString())
+                .at("/data/jwt_token").asText();
+
+        String sharedKey = "ABC123";
+
+        MvcResult txA = mockMvc.perform(post("/api/v1/transactions/transfer")
+                        .header("Authorization", "Bearer " + aliceToken)
+                        .header("Idempotency-Key", sharedKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"recipient_handle": "bob_two", "amount": 100.00, "pin": "1234", "description": "A->B"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.sender.handle").value("alice_one@flowpay"))
+                .andReturn();
+        String txAId = objectMapper.readTree(txA.getResponse().getContentAsString())
+                .at("/data/transaction_id").asText();
+
+        mockMvc.perform(post("/api/v1/transactions/transfer")
+                        .header("Authorization", "Bearer " + bobToken)
+                        .header("Idempotency-Key", sharedKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"recipient_handle": "alice_one", "amount": 250.00, "pin": "5678", "description": "B->A"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.data.sender.handle").value("bob_two@flowpay"))
+                .andExpect(jsonPath("$.data.amount").value("250.00"));
+
+        mockMvc.perform(post("/api/v1/transactions/transfer")
+                        .header("Authorization", "Bearer " + aliceToken)
+                        .header("Idempotency-Key", sharedKey)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"recipient_handle": "bob_two", "amount": 100.00, "pin": "1234", "description": "A->B"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.transaction_id").value(txAId));
+
+        // Non-participant cannot access another user's transaction detail
+        MvcResult charlieRes = mockMvc.perform(post("/api/v1/auth/signup")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Charlie Three", "phone_number": "+919833333333", "pin": "9999"}
+                                """))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String charlieToken = objectMapper.readTree(charlieRes.getResponse().getContentAsString())
+                .at("/data/jwt_token").asText();
+
+        mockMvc.perform(get("/api/v1/transactions/" + txAId)
+                        .header("Authorization", "Bearer " + charlieToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.error").value("FORBIDDEN"));
+    }
+
+    @Test
+    void actuatorHealth_isPubliclyAccessible() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"));
     }
 }

@@ -18,6 +18,10 @@ app:
       secret: flowpay-test-secret-key-at-least-32-bytes-long!
       expiration: 86400000
       issuer: flowpay-sandbox
+    rate-limit:
+      enabled: true
+      auth-per-minute: 100
+      transfer-per-minute: 100
 
 firebase:
   config:

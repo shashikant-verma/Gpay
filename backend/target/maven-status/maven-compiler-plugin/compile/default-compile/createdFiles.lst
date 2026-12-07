@@ -7,6 +7,7 @@ com\flowpay\exception\InsufficientBalanceException.class
 com\flowpay\security\FlowPayUserPrincipal.class
 com\flowpay\dto\ApiResponse.class
 com\flowpay\repository\DemoTransactionRepository.class
+com\flowpay\exception\AccountInactiveException.class
 com\flowpay\security\JwtAuthenticationFilter.class
 com\flowpay\controller\TransactionController.class
 com\flowpay\controller\AuthController.class
@@ -15,6 +16,7 @@ com\flowpay\service\TransactionService.class
 com\flowpay\config\FirebaseConfig.class
 com\flowpay\service\MoneyFormatter.class
 com\flowpay\exception\TransactionNotFoundException.class
+com\flowpay\security\RateLimitingFilter.class
 com\flowpay\exception\FlowPayException.class
 com\flowpay\exception\InvalidPinException.class
 com\flowpay\security\SecurityConfig.class
@@ -23,6 +25,7 @@ com\flowpay\exception\PhoneAlreadyRegisteredException.class
 com\flowpay\dto\TransferRequest.class
 com\flowpay\dto\TransactionHistoryResponse.class
 com\flowpay\exception\GlobalExceptionHandler.class
+com\flowpay\service\TransferLedgerService$LedgerTransferResult.class
 com\flowpay\dto\TransactionItemResponse.class
 com\flowpay\exception\InvalidTransferException.class
 com\flowpay\exception\InvalidCredentialsException.class
@@ -49,3 +52,4 @@ com\flowpay\exception\FcmException.class
 com\flowpay\dto\SignupRequest.class
 com\flowpay\dto\BalanceResponse.class
 com\flowpay\dto\TransferResponse$PartyBalance.class
+com\flowpay\security\RateLimitingFilter$WindowCounter.class

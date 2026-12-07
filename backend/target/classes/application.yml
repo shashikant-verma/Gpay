@@ -36,6 +36,16 @@ app:
       secret: ${JWT_SECRET:flowpay-sandbox-dev-secret-key-32bytes-minimum!}
       expiration: ${JWT_EXPIRATION:86400000}
       issuer: flowpay-sandbox
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:20}
+      transfer-per-minute: ${RATE_LIMIT_TRANSFER_PER_MINUTE:30}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
 
 firebase:
   config:

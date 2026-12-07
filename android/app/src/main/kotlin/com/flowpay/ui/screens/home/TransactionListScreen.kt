@@ -33,6 +33,7 @@ import com.flowpay.viewmodel.TransactionViewModel
 @Composable
 fun TransactionListScreen(
     viewModel: TransactionViewModel,
+    onTransactionClick: (String) -> Unit,
     onBack: () -> Unit
 ) {
     val transactions by viewModel.transactions.collectAsState()
@@ -73,7 +74,10 @@ fun TransactionListScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(transactions, key = { it.transactionId }) { tx ->
-                    TransactionCard(transaction = tx)
+                    TransactionCard(
+                        transaction = tx,
+                        onClick = { onTransactionClick(tx.referenceId ?: tx.transactionId) }
+                    )
                 }
             }
         }

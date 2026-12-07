@@ -45,16 +45,24 @@ private data class QuickAction(val title: String, val icon: ImageVector, val onC
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    refreshTrigger: Int,
     onSendMoney: () -> Unit,
     onScanQr: () -> Unit,
     onMyQr: () -> Unit,
     onNavigateToTransactions: () -> Unit,
+    onTransactionClick: (String) -> Unit,
     onSignedOut: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(refreshTrigger) {
         viewModel.loadDashboard()
+    }
+
+    LaunchedEffect(uiState) {
+        if (uiState is HomeUiState.Unauthorized) {
+            onSignedOut()
+        }
     }
 
     val quickActions = listOf(
@@ -89,6 +97,9 @@ fun HomeScreen(
 
         when (val state = uiState) {
             is HomeUiState.Loading -> {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+            }
+            is HomeUiState.Unauthorized -> {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
             }
             is HomeUiState.Error -> {
@@ -161,7 +172,10 @@ fun HomeScreen(
                         }
                     } else {
                         items(state.transactions, key = { it.transactionId }) { tx ->
-                            TransactionCard(transaction = tx)
+                            TransactionCard(
+                                transaction = tx,
+                                onClick = { onTransactionClick(tx.referenceId ?: tx.transactionId) }
+                            )
                         }
                     }
                 }

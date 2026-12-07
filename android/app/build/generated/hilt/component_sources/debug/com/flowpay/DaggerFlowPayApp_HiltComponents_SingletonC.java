@@ -410,18 +410,24 @@ public final class DaggerFlowPayApp_HiltComponents_SingletonC {
     private static final class LazyClassKeyProvider {
       static String com_flowpay_viewmodel_PaymentViewModel = "com.flowpay.viewmodel.PaymentViewModel";
 
+      static String com_flowpay_viewmodel_AuthViewModel = "com.flowpay.viewmodel.AuthViewModel";
+
+      static String com_flowpay_viewmodel_HomeViewModel = "com.flowpay.viewmodel.HomeViewModel";
+
       static String com_flowpay_viewmodel_TransactionViewModel = "com.flowpay.viewmodel.TransactionViewModel";
 
       static String com_flowpay_viewmodel_QRViewModel = "com.flowpay.viewmodel.QRViewModel";
 
-      static String com_flowpay_viewmodel_HomeViewModel = "com.flowpay.viewmodel.HomeViewModel";
-
       static String com_flowpay_viewmodel_ScanQRViewModel = "com.flowpay.viewmodel.ScanQRViewModel";
-
-      static String com_flowpay_viewmodel_AuthViewModel = "com.flowpay.viewmodel.AuthViewModel";
 
       @KeepFieldType
       PaymentViewModel com_flowpay_viewmodel_PaymentViewModel2;
+
+      @KeepFieldType
+      AuthViewModel com_flowpay_viewmodel_AuthViewModel2;
+
+      @KeepFieldType
+      HomeViewModel com_flowpay_viewmodel_HomeViewModel2;
 
       @KeepFieldType
       TransactionViewModel com_flowpay_viewmodel_TransactionViewModel2;
@@ -430,13 +436,7 @@ public final class DaggerFlowPayApp_HiltComponents_SingletonC {
       QRViewModel com_flowpay_viewmodel_QRViewModel2;
 
       @KeepFieldType
-      HomeViewModel com_flowpay_viewmodel_HomeViewModel2;
-
-      @KeepFieldType
       ScanQRViewModel com_flowpay_viewmodel_ScanQRViewModel2;
-
-      @KeepFieldType
-      AuthViewModel com_flowpay_viewmodel_AuthViewModel2;
     }
   }
 
@@ -492,35 +492,35 @@ public final class DaggerFlowPayApp_HiltComponents_SingletonC {
 
     @IdentifierNameString
     private static final class LazyClassKeyProvider {
-      static String com_flowpay_viewmodel_ScanQRViewModel = "com.flowpay.viewmodel.ScanQRViewModel";
-
-      static String com_flowpay_viewmodel_PaymentViewModel = "com.flowpay.viewmodel.PaymentViewModel";
-
       static String com_flowpay_viewmodel_QRViewModel = "com.flowpay.viewmodel.QRViewModel";
-
-      static String com_flowpay_viewmodel_TransactionViewModel = "com.flowpay.viewmodel.TransactionViewModel";
-
-      static String com_flowpay_viewmodel_AuthViewModel = "com.flowpay.viewmodel.AuthViewModel";
 
       static String com_flowpay_viewmodel_HomeViewModel = "com.flowpay.viewmodel.HomeViewModel";
 
-      @KeepFieldType
-      ScanQRViewModel com_flowpay_viewmodel_ScanQRViewModel2;
+      static String com_flowpay_viewmodel_TransactionViewModel = "com.flowpay.viewmodel.TransactionViewModel";
 
-      @KeepFieldType
-      PaymentViewModel com_flowpay_viewmodel_PaymentViewModel2;
+      static String com_flowpay_viewmodel_PaymentViewModel = "com.flowpay.viewmodel.PaymentViewModel";
+
+      static String com_flowpay_viewmodel_AuthViewModel = "com.flowpay.viewmodel.AuthViewModel";
+
+      static String com_flowpay_viewmodel_ScanQRViewModel = "com.flowpay.viewmodel.ScanQRViewModel";
 
       @KeepFieldType
       QRViewModel com_flowpay_viewmodel_QRViewModel2;
 
       @KeepFieldType
+      HomeViewModel com_flowpay_viewmodel_HomeViewModel2;
+
+      @KeepFieldType
       TransactionViewModel com_flowpay_viewmodel_TransactionViewModel2;
+
+      @KeepFieldType
+      PaymentViewModel com_flowpay_viewmodel_PaymentViewModel2;
 
       @KeepFieldType
       AuthViewModel com_flowpay_viewmodel_AuthViewModel2;
 
       @KeepFieldType
-      HomeViewModel com_flowpay_viewmodel_HomeViewModel2;
+      ScanQRViewModel com_flowpay_viewmodel_ScanQRViewModel2;
     }
 
     private static final class SwitchingProvider<T> implements Provider<T> {

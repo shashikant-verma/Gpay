@@ -47,3 +47,20 @@ data class TransferResponse(
     val status: String,
     val disclaimer: String
 )
+
+data class TransactionDetail(
+    @SerializedName("transaction_id") val transactionId: String,
+    @SerializedName("reference_id") val referenceId: String,
+    @SerializedName("sender_handle") val senderHandle: String,
+    @SerializedName("recipient_handle") val recipientHandle: String,
+    val amount: String,
+    val type: String,
+    val description: String? = null,
+    val status: String,
+    @SerializedName("sender_balance_before") val senderBalanceBefore: String? = null,
+    @SerializedName("sender_balance_after") val senderBalanceAfter: String? = null,
+    @SerializedName("recipient_balance_before") val recipientBalanceBefore: String? = null,
+    @SerializedName("recipient_balance_after") val recipientBalanceAfter: String? = null,
+    val disclaimer: String,
+    val timestamp: String
+)

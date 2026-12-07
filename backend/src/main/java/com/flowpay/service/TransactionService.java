@@ -11,6 +11,7 @@ import com.flowpay.entity.DemoTransaction;
 import com.flowpay.entity.IdempotencyKey;
 import com.flowpay.entity.TransactionStatus;
 import com.flowpay.entity.User;
+import com.flowpay.exception.InvalidTransferException;
 import com.flowpay.exception.TransactionNotFoundException;
 import com.flowpay.exception.UserNotFoundException;
 import com.flowpay.repository.DemoTransactionRepository;
@@ -18,6 +19,8 @@ import com.flowpay.repository.IdempotencyKeyRepository;
 import com.flowpay.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.TransientDataAccessException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
@@ -64,9 +67,13 @@ public class TransactionService {
 
     public TransferExecutionResult transferFunds(Long senderId, TransferRequest request, String idempotencyKey) {
         String trimmedKey = StringUtils.hasText(idempotencyKey) ? idempotencyKey.trim() : null;
+        if (trimmedKey != null && trimmedKey.length() > 255) {
+            throw new InvalidTransferException("Idempotency-Key must not exceed 255 characters.");
+        }
 
         if (trimmedKey != null) {
-            Optional<IdempotencyKey> existing = idempotencyKeyRepository.findByIdempotencyKey(trimmedKey);
+            Optional<IdempotencyKey> existing =
+                    idempotencyKeyRepository.findBySenderIdAndIdempotencyKey(senderId, trimmedKey);
             if (existing.isPresent()) {
                 IdempotencyKey record = existing.get();
                 if (record.getExpiresAt().isAfter(Instant.now())) {
@@ -84,15 +91,20 @@ public class TransactionService {
                         "No user found with handle '@" + normalizedRecipientHandle + "'."
                 ));
 
-        TransferResponse response = transferLedgerService.executeAtomicTransfer(
+        TransferLedgerService.LedgerTransferResult ledgerResult = executeWithRetry(
                 senderId,
                 recipient.getId(),
                 request,
                 trimmedKey
         );
 
+        TransferResponse response = ledgerResult.response();
+        if (ledgerResult.duplicate()) {
+            return new TransferExecutionResult(response, true);
+        }
+
         if (trimmedKey != null) {
-            cacheIdempotencyResponse(trimmedKey, response);
+            cacheIdempotencyResponse(senderId, trimmedKey, response);
         }
 
         asyncNotificationService.sendPaymentNotificationAsync(
@@ -103,6 +115,65 @@ public class TransactionService {
         );
 
         return new TransferExecutionResult(response, false);
+    }
+
+    private TransferLedgerService.LedgerTransferResult executeWithRetry(
+            Long senderId,
+            Long recipientId,
+            TransferRequest request,
+            String trimmedKey
+    ) {
+        int maxAttempts = 4;
+        for (int attempt = 1; attempt <= maxAttempts; attempt++) {
+            if (trimmedKey != null && attempt > 1) {
+                Optional<TransferResponse> existing = findExistingTransferResponse(senderId, trimmedKey);
+                if (existing.isPresent()) {
+                    return new TransferLedgerService.LedgerTransferResult(existing.get(), true);
+                }
+            }
+            try {
+                return transferLedgerService.executeAtomicTransfer(
+                        senderId,
+                        recipientId,
+                        request,
+                        trimmedKey
+                );
+            } catch (DataIntegrityViolationException ex) {
+                if (trimmedKey != null) {
+                    Optional<TransferResponse> existing = findExistingTransferResponse(senderId, trimmedKey);
+                    if (existing.isPresent()) {
+                        return new TransferLedgerService.LedgerTransferResult(existing.get(), true);
+                    }
+                }
+                throw ex;
+            } catch (TransientDataAccessException ex) {
+                if (attempt == maxAttempts) {
+                    if (trimmedKey != null) {
+                        Optional<TransferResponse> existing = findExistingTransferResponse(senderId, trimmedKey);
+                        if (existing.isPresent()) {
+                            return new TransferLedgerService.LedgerTransferResult(existing.get(), true);
+                        }
+                    }
+                    throw ex;
+                }
+                try {
+                    Thread.sleep(25L * attempt);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw ex;
+                }
+            }
+        }
+        throw new IllegalStateException("Unreachable");
+    }
+
+    private Optional<TransferResponse> findExistingTransferResponse(Long senderId, String key) {
+        Optional<IdempotencyKey> cached = idempotencyKeyRepository.findBySenderIdAndIdempotencyKey(senderId, key);
+        if (cached.isPresent() && cached.get().getExpiresAt().isAfter(Instant.now())) {
+            return Optional.of(deserializeTransferResponse(cached.get().getResponseBody()));
+        }
+        return transactionRepository.findBySenderIdAndIdempotencyKey(senderId, key)
+                .map(TransferLedgerService::toTransferResponse);
     }
 
     @Transactional(readOnly = true)
@@ -175,16 +246,17 @@ public class TransactionService {
         );
     }
 
-    private void cacheIdempotencyResponse(String key, TransferResponse response) {
+    private void cacheIdempotencyResponse(Long senderId, String key, TransferResponse response) {
         try {
             IdempotencyKey entry = new IdempotencyKey();
+            entry.setSenderId(senderId);
             entry.setIdempotencyKey(key);
             entry.setResponseBody(objectMapper.writeValueAsString(response));
             entry.setResponseStatusCode(201);
             entry.setExpiresAt(Instant.now().plus(IDEMPOTENCY_TTL));
             idempotencyKeyRepository.save(entry);
         } catch (Exception ex) {
-            log.warn("Failed to persist idempotency key {}: {}", key, ex.getMessage());
+            log.warn("Failed to persist idempotency key for senderId={}: {}", senderId, ex.getMessage());
         }
     }
 

@@ -16,7 +16,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,19 +32,30 @@ import com.flowpay.ui.components.PrimaryButton
 import com.flowpay.ui.components.SecondaryButton
 import com.flowpay.ui.screens.common.DemoLabel
 import com.flowpay.ui.theme.FlowPayColors
+import com.flowpay.viewmodel.RecipientLookupState
+import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AmountEntryBottomSheet(
     initialRecipientHandle: String,
     availableBalance: String,
-    onConfirm: (recipientHandle: String, amount: String, pin: String) -> Unit,
+    recipientState: RecipientLookupState,
+    onLookupRecipient: (String) -> Unit,
+    onConfirm: (recipientHandle: String, amount: String, pin: String, description: String?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var recipientHandle by remember { mutableStateOf(initialRecipientHandle) }
     var amount by remember { mutableStateOf("") }
+    var description by remember { mutableStateOf("") }
     var pin by remember { mutableStateOf("") }
     var validationError by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(initialRecipientHandle) {
+        if (initialRecipientHandle.isNotBlank()) {
+            onLookupRecipient(initialRecipientHandle)
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -61,7 +74,7 @@ fun AmountEntryBottomSheet(
                     .align(Alignment.CenterHorizontally)
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             if (initialRecipientHandle.isNotBlank()) {
                 Text(
@@ -71,16 +84,50 @@ fun AmountEntryBottomSheet(
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
             } else {
-                OutlinedTextField(
-                    value = recipientHandle,
-                    onValueChange = { recipientHandle = it },
-                    label = { Text("Recipient Handle (e.g. jane_smith)") },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = recipientHandle,
+                        onValueChange = { recipientHandle = it },
+                        label = { Text("Recipient Handle (e.g. jane_smith)") },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextButton(onClick = { onLookupRecipient(recipientHandle) }) {
+                        Text("Verify")
+                    }
+                }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            when (recipientState) {
+                is RecipientLookupState.Loading -> {
+                    Text(
+                        text = "Verifying recipient...",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FlowPayColors.TextSecondary
+                    )
+                }
+                is RecipientLookupState.Found -> {
+                    Text(
+                        text = "Verified: ${recipientState.recipient.name} (@${recipientState.recipient.handle})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FlowPayColors.SuccessGreen
+                    )
+                }
+                is RecipientLookupState.NotFound -> {
+                    Text(
+                        text = recipientState.message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = FlowPayColors.ErrorRed
+                    )
+                }
+                is RecipientLookupState.Idle -> Unit
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             OutlinedTextField(
                 value = amount,
@@ -92,7 +139,7 @@ fun AmountEntryBottomSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
 
             Text(
                 text = "Available: ₹$availableBalance",
@@ -100,7 +147,17 @@ fun AmountEntryBottomSheet(
                 color = FlowPayColors.TextSecondary
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
+
+            OutlinedTextField(
+                value = description,
+                onValueChange = { description = it },
+                label = { Text("Description (optional)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             PINInput(
                 pin = pin,
@@ -117,9 +174,9 @@ fun AmountEntryBottomSheet(
                 )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             DemoLabel()
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(modifier = Modifier.fillMaxWidth()) {
                 SecondaryButton(
@@ -132,16 +189,23 @@ fun AmountEntryBottomSheet(
                     text = "Confirm",
                     onClick = {
                         val parsedAmount = amount.toBigDecimalOrNull()
+                        val parsedBalance = availableBalance.toBigDecimalOrNull()
                         when {
                             recipientHandle.isBlank() ->
                                 validationError = "Enter recipient handle"
-                            parsedAmount == null || parsedAmount <= java.math.BigDecimal.ZERO ->
+                            recipientState is RecipientLookupState.NotFound ->
+                                validationError = recipientState.message
+                            parsedAmount == null || parsedAmount <= BigDecimal.ZERO ->
                                 validationError = "Enter a valid amount greater than 0"
+                            parsedAmount > BigDecimal("100000.00") ->
+                                validationError = "Maximum demo transfer is ₹100,000.00"
+                            parsedBalance != null && parsedAmount > parsedBalance ->
+                                validationError = "Insufficient virtual balance (₹$availableBalance)"
                             pin.length != 4 ->
                                 validationError = "Enter your 4-digit PIN"
                             else -> {
                                 validationError = null
-                                onConfirm(recipientHandle, amount, pin)
+                                onConfirm(recipientHandle, amount, pin, description.takeIf { it.isNotBlank() })
                             }
                         }
                     },
@@ -149,7 +213,7 @@ fun AmountEntryBottomSheet(
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }

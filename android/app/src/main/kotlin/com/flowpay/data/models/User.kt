@@ -6,9 +6,15 @@ data class User(
     val id: Long,
     val handle: String,
     val name: String? = null,
-    val balance: String,
+    val balance: String = "0.00",
     @SerializedName("created_at") val createdAt: String? = null,
     @SerializedName("last_updated") val lastUpdated: String? = null
+)
+
+data class UserSummary(
+    val id: Long,
+    val handle: String,
+    val name: String
 )
 
 data class SignupRequest(

@@ -1,5 +1,6 @@
+com\flowpay\security\RateLimitingFilterTest.class
+com\flowpay\service\UserServiceTest.class
 com\flowpay\service\FcmEndToEndIntegrationTest.class
 com\flowpay\service\TransactionServiceTest.class
 com\flowpay\controller\ControllerIntegrationTest.class
-com\flowpay\service\UserServiceTest.class
 com\flowpay\service\FcmNotificationServiceTest.class

@@ -5,17 +5,25 @@ import java.time.Instant;
 import java.util.Objects;
 
 @Entity
-@Table(name = "idempotency_keys", indexes = {
-    @Index(name = "idx_key", columnList = "idempotency_key"),
-    @Index(name = "idx_expires_at", columnList = "expires_at")
-})
+@Table(
+    name = "idempotency_keys",
+    uniqueConstraints = {
+        @UniqueConstraint(name = "uk_idempotency_sender_key", columnNames = {"sender_id", "idempotency_key"})
+    },
+    indexes = {
+        @Index(name = "idx_expires_at", columnList = "expires_at")
+    }
+)
 public class IdempotencyKey {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "idempotency_key", nullable = false, unique = true, length = 255)
+    @Column(name = "sender_id", nullable = false)
+    private Long senderId;
+
+    @Column(name = "idempotency_key", nullable = false, length = 255)
     private String idempotencyKey;
 
     @Lob
@@ -43,6 +51,9 @@ public class IdempotencyKey {
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public Long getSenderId() { return senderId; }
+    public void setSenderId(Long senderId) { this.senderId = senderId; }
 
     public String getIdempotencyKey() { return idempotencyKey; }
     public void setIdempotencyKey(String idempotencyKey) { this.idempotencyKey = idempotencyKey; }

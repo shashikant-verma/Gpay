@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.flowpay.viewmodel.HomeViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T06:29:56.716Z" hostname="LAPTOP-5QCUOQ6K" time="0.879">
+<testsuite name="com.flowpay.viewmodel.HomeViewModelTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-05T09:57:31.546Z" hostname="LAPTOP-5QCUOQ6K" time="1.416">
   <properties/>
-  <testcase name="loadDashboard emits Success with balance and transactions" classname="com.flowpay.viewmodel.HomeViewModelTest" time="0.879"/>
+  <testcase name="loadDashboard emits Success with balance and transactions" classname="com.flowpay.viewmodel.HomeViewModelTest" time="1.416"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

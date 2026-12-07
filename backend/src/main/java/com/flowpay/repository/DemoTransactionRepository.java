@@ -15,6 +15,13 @@ public interface DemoTransactionRepository extends JpaRepository<DemoTransaction
     @Query("SELECT t FROM DemoTransaction t JOIN FETCH t.sender JOIN FETCH t.recipient WHERE t.referenceId = :referenceId")
     Optional<DemoTransaction> findByReferenceIdWithUsers(@Param("referenceId") String referenceId);
 
+    @Query("SELECT t FROM DemoTransaction t JOIN FETCH t.sender JOIN FETCH t.recipient " +
+           "WHERE t.sender.id = :senderId AND t.idempotencyKey = :idempotencyKey")
+    Optional<DemoTransaction> findBySenderIdAndIdempotencyKey(
+        @Param("senderId") Long senderId,
+        @Param("idempotencyKey") String idempotencyKey
+    );
+
     @Query(
         value = "SELECT t FROM DemoTransaction t JOIN FETCH t.sender JOIN FETCH t.recipient " +
                 "WHERE (t.sender.id = :userId OR t.recipient.id = :userId) " +

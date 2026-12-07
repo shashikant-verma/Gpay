@@ -4,11 +4,12 @@ import androidx.lifecycle.ViewModel;
 import com.flowpay.data.local.TokenRepository;
 import com.flowpay.data.models.Transaction;
 import com.flowpay.data.repository.TransactionRepository;
+import com.flowpay.data.repository.UnauthorizedException;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import kotlinx.coroutines.flow.StateFlow;
 import javax.inject.Inject;
 
-@kotlin.Metadata(mv = {1, 9, 0}, k = 1, xi = 48, d1 = {"\u0000\u001a\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0004\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\b7\u0018\u00002\u00020\u0001:\u0003\u0003\u0004\u0005B\u0007\b\u0004\u00a2\u0006\u0002\u0010\u0002\u0082\u0001\u0003\u0006\u0007\b\u00a8\u0006\t"}, d2 = {"Lcom/flowpay/viewmodel/HomeUiState;", "", "()V", "Error", "Loading", "Success", "Lcom/flowpay/viewmodel/HomeUiState$Error;", "Lcom/flowpay/viewmodel/HomeUiState$Loading;", "Lcom/flowpay/viewmodel/HomeUiState$Success;", "app_debug"})
+@kotlin.Metadata(mv = {1, 9, 0}, k = 1, xi = 48, d1 = {"\u0000\u001e\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\b\u0005\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0000\b7\u0018\u00002\u00020\u0001:\u0004\u0003\u0004\u0005\u0006B\u0007\b\u0004\u00a2\u0006\u0002\u0010\u0002\u0082\u0001\u0004\u0007\b\t\n\u00a8\u0006\u000b"}, d2 = {"Lcom/flowpay/viewmodel/HomeUiState;", "", "()V", "Error", "Loading", "Success", "Unauthorized", "Lcom/flowpay/viewmodel/HomeUiState$Error;", "Lcom/flowpay/viewmodel/HomeUiState$Loading;", "Lcom/flowpay/viewmodel/HomeUiState$Success;", "Lcom/flowpay/viewmodel/HomeUiState$Unauthorized;", "app_debug"})
 public abstract class HomeUiState {
     
     private HomeUiState() {
@@ -135,6 +136,15 @@ public abstract class HomeUiState {
         @org.jetbrains.annotations.NotNull()
         public java.lang.String toString() {
             return null;
+        }
+    }
+    
+    @kotlin.Metadata(mv = {1, 9, 0}, k = 1, xi = 48, d1 = {"\u0000\f\n\u0002\u0018\u0002\n\u0002\u0018\u0002\n\u0002\b\u0002\b\u00c7\u0002\u0018\u00002\u00020\u0001B\u0007\b\u0002\u00a2\u0006\u0002\u0010\u0002\u00a8\u0006\u0003"}, d2 = {"Lcom/flowpay/viewmodel/HomeUiState$Unauthorized;", "Lcom/flowpay/viewmodel/HomeUiState;", "()V", "app_debug"})
+    public static final class Unauthorized extends com.flowpay.viewmodel.HomeUiState {
+        @org.jetbrains.annotations.NotNull()
+        public static final com.flowpay.viewmodel.HomeUiState.Unauthorized INSTANCE = null;
+        
+        private Unauthorized() {
         }
     }
 }

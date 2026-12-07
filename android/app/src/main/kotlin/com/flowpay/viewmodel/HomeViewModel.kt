@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.flowpay.data.local.TokenRepository
 import com.flowpay.data.models.Transaction
 import com.flowpay.data.repository.TransactionRepository
+import com.flowpay.data.repository.UnauthorizedException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +32,9 @@ class HomeViewModel @Inject constructor(
                 balance = user.balance,
                 transactions = transactions
             )
+        } catch (ex: UnauthorizedException) {
+            tokenRepository.clearSession()
+            _uiState.value = HomeUiState.Unauthorized
         } catch (ex: Exception) {
             _uiState.value = HomeUiState.Error(ex.message ?: "Failed to load home dashboard")
         }
@@ -44,6 +48,7 @@ class HomeViewModel @Inject constructor(
 
 sealed class HomeUiState {
     object Loading : HomeUiState()
+    object Unauthorized : HomeUiState()
     data class Success(
         val handle: String,
         val balance: String,

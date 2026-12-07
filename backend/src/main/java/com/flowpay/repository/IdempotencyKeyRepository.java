@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface IdempotencyKeyRepository extends JpaRepository<IdempotencyKey, Long> {
 
-    Optional<IdempotencyKey> findByIdempotencyKey(String idempotencyKey);
+    Optional<IdempotencyKey> findBySenderIdAndIdempotencyKey(Long senderId, String idempotencyKey);
 
     long deleteByExpiresAtBefore(Instant now);
 }

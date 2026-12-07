@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel;
 import com.flowpay.data.local.TokenRepository;
 import com.flowpay.data.models.Transaction;
 import com.flowpay.data.repository.TransactionRepository;
+import com.flowpay.data.repository.UnauthorizedException;
 import dagger.hilt.android.lifecycle.HiltViewModel;
 import kotlinx.coroutines.flow.StateFlow;
 import javax.inject.Inject;

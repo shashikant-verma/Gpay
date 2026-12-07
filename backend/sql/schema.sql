@@ -57,13 +57,15 @@ CREATE TABLE IF NOT EXISTS demo_transactions (
 
 CREATE TABLE IF NOT EXISTS idempotency_keys (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,
-    idempotency_key VARCHAR(255) UNIQUE NOT NULL COMMENT 'UUID (mobile client-generated)',
+    sender_id BIGINT NOT NULL,
+    idempotency_key VARCHAR(255) NOT NULL COMMENT 'UUID (mobile client-generated)',
     response_body LONGTEXT NOT NULL COMMENT 'JSON response cached from first request',
     response_status_code INT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     expires_at TIMESTAMP NOT NULL COMMENT 'TTL: 24 hours from creation',
 
-    INDEX idx_key (idempotency_key),
+    CONSTRAINT fk_idempotency_sender FOREIGN KEY (sender_id) REFERENCES users(id),
+    CONSTRAINT uk_idempotency_sender_key UNIQUE (sender_id, idempotency_key),
     INDEX idx_expires_at (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

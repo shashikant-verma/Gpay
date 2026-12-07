@@ -59,6 +59,10 @@ class AuthViewModel @Inject constructor(
     fun resetState() {
         _uiState.value = AuthUiState.Initial
     }
+
+    suspend fun hasActiveSession(): Boolean = !tokenRepository.getToken().isNullOrBlank()
+
+    suspend fun clearSession() = tokenRepository.clearSession()
 }
 
 sealed class AuthUiState {

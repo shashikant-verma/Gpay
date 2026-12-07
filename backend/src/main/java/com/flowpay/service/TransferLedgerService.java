@@ -5,12 +5,15 @@ import com.flowpay.dto.TransferResponse;
 import com.flowpay.entity.DemoTransaction;
 import com.flowpay.entity.TransactionStatus;
 import com.flowpay.entity.User;
+import com.flowpay.exception.AccountInactiveException;
 import com.flowpay.exception.InsufficientBalanceException;
 import com.flowpay.exception.InvalidPinException;
 import com.flowpay.exception.InvalidTransferException;
 import com.flowpay.exception.UserNotFoundException;
 import com.flowpay.repository.DemoTransactionRepository;
 import com.flowpay.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -22,14 +25,19 @@ import java.security.SecureRandom;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class TransferLedgerService {
 
+    private static final Logger auditLog = LoggerFactory.getLogger("AUDIT");
     public static final String SANDBOX_DISCLAIMER = "DEMO TRANSACTION — SIMULATED FUNDS ONLY";
     private static final DateTimeFormatter REF_DATE_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd").withZone(ZoneOffset.UTC);
     private static final SecureRandom RANDOM = new SecureRandom();
+
+    public record LedgerTransferResult(TransferResponse response, boolean duplicate) {
+    }
 
     private final UserRepository userRepository;
     private final DemoTransactionRepository transactionRepository;
@@ -46,7 +54,7 @@ public class TransferLedgerService {
     }
 
     @Transactional(isolation = Isolation.SERIALIZABLE)
-    public TransferResponse executeAtomicTransfer(
+    public LedgerTransferResult executeAtomicTransfer(
             Long senderId,
             Long recipientId,
             TransferRequest request,
@@ -67,6 +75,21 @@ public class TransferLedgerService {
 
         User sender = firstLocked.getId().equals(senderId) ? firstLocked : secondLocked;
         User recipient = firstLocked.getId().equals(recipientId) ? firstLocked : secondLocked;
+
+        if (!Boolean.TRUE.equals(sender.getIsActive())) {
+            throw new AccountInactiveException("Sender account is inactive.");
+        }
+        if (!Boolean.TRUE.equals(recipient.getIsActive())) {
+            throw new AccountInactiveException("Recipient account is inactive.");
+        }
+
+        if (idempotencyKey != null) {
+            Optional<DemoTransaction> existingTx =
+                    transactionRepository.findBySenderIdAndIdempotencyKey(senderId, idempotencyKey);
+            if (existingTx.isPresent()) {
+                return new LedgerTransferResult(toTransferResponse(existingTx.get()), true);
+            }
+        }
 
         if (!passwordEncoder.matches(request.pin(), sender.getPinHash())) {
             throw new InvalidPinException("PIN is incorrect. Please try again.");
@@ -109,15 +132,33 @@ public class TransferLedgerService {
         tx.setRecipientBalanceAfter(recipientAfter);
 
         DemoTransaction savedTx = transactionRepository.save(tx);
-
-        return new TransferResponse(
+        auditLog.info(
+                "[TRANSACTION] ref={} senderId={} recipientId={} amount={} status={} duplicate=false",
                 savedTx.getReferenceId(),
-                new TransferResponse.PartyBalance(sender.getHandle(), MoneyFormatter.format(senderAfter)),
-                new TransferResponse.PartyBalance(recipient.getHandle(), MoneyFormatter.format(recipientAfter)),
+                sender.getId(),
+                recipient.getId(),
                 MoneyFormatter.format(amount),
-                savedTx.getDescription(),
-                savedTx.getCreatedAt(),
-                savedTx.getStatus().name(),
+                savedTx.getStatus()
+        );
+
+        return new LedgerTransferResult(toTransferResponse(savedTx), false);
+    }
+
+    public static TransferResponse toTransferResponse(DemoTransaction tx) {
+        return new TransferResponse(
+                tx.getReferenceId(),
+                new TransferResponse.PartyBalance(
+                        tx.getSender().getHandle(),
+                        MoneyFormatter.format(tx.getSenderBalanceAfter())
+                ),
+                new TransferResponse.PartyBalance(
+                        tx.getRecipient().getHandle(),
+                        MoneyFormatter.format(tx.getRecipientBalanceAfter())
+                ),
+                MoneyFormatter.format(tx.getAmount()),
+                tx.getDescription(),
+                tx.getCreatedAt(),
+                tx.getStatus().name(),
                 SANDBOX_DISCLAIMER
         );
     }
