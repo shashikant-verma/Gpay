@@ -1,0 +1,40 @@
+# Build artifacts
+android/app/build/
+backend/target/
+*.apk
+*.jar
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Android Studio
+*.iml
+.gradle/
+local.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database backups & locks
+mysql-backup/
+*.dblwr
+*.lock
+
+# Logs
+*.log
+backend/logs/
+
+# Temporary files
+*.tmp
+.env
+.env.local
+
+# Screenshots
+*.png
+*.jpg
+*.jpeg
